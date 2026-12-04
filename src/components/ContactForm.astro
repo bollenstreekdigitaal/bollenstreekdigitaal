@@ -91,6 +91,14 @@
     ></textarea>
   </div>
 
+  <!-- Spam layers: honeypot (hidden from people), load time, Turnstile -->
+  <div class="hp-field" aria-hidden="true">
+    <label for="_gotcha">Laat dit veld leeg</label>
+    <input type="text" id="_gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="_ts" id="contact-ts" />
+  <div class="cf-turnstile" data-sitekey="0x4AAAAAADfizN2jmXuQ5mdb" data-language="nl"></div>
+
   <button
     type="submit"
     id="submit-btn"
@@ -110,8 +118,17 @@
   <p class="mt-2 text-gray-600 dark:text-gray-300">We nemen snel contact met je op.</p>
 </div>
 
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+  .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+</style>
+
 <script>
+  const FORMBRIDGE = "https://forms.perceptum.nl/api/v1/s/f_801d8b168705";
   const form = document.getElementById("contact-form") as HTMLFormElement;
+  const tsInput = document.getElementById("contact-ts") as HTMLInputElement;
+  if (tsInput) tsInput.value = String(Date.now());
   const formError = document.getElementById("form-error");
   const formSuccess = document.getElementById("form-success");
   const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
@@ -157,24 +174,34 @@
     submitBtn.textContent = "Verzenden...";
 
     try {
-      const response = await fetch("/api/subscribe", {
+      const payload: Record<string, string> = { email, naam, bedrijfsnaam, telefoon, dienst, bericht };
+      // Spam layers: send the honeypot's own value, the load time and the Turnstile token
+      payload._gotcha = (formData.get("_gotcha") as string) || "";
+      payload._ts = (formData.get("_ts") as string) || "";
+      payload["cf-turnstile-response"] = (formData.get("cf-turnstile-response") as string) || "";
+      for (const k of ["bedrijfsnaam", "telefoon", "dienst", "bericht"]) if (!payload[k]) delete payload[k];
+
+      const response = await fetch(FORMBRIDGE, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, naam, bedrijfsnaam, telefoon, dienst, bericht }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
-      if (result.success) {
+      if (response.ok && result.success) {
         form.classList.add("hidden");
         formSuccess?.classList.remove("hidden");
       } else {
         if (formError) {
-          formError.textContent = result.error || "Er ging iets mis. Probeer het later opnieuw.";
+          formError.textContent = response.status === 403
+            ? "De controle tegen spam is niet gelukt. Ververs de pagina en probeer het opnieuw."
+            : "Er ging iets mis. Probeer het later opnieuw.";
           formError.classList.remove("hidden");
         }
         submitBtn.disabled = false;
         submitBtn.textContent = "Neem contact op";
+        (window as any).turnstile?.reset();
       }
     } catch {
       if (formError) {

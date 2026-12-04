@@ -1,7 +1,7 @@
 # Bollenstreek Digitaal — Project Context
 
 ## About
-Website for Bollenstreek Digitaal, a digital consultancy helping SMEs (MKB) in the Duin- en Bollenstreek region (Noordwijk, Katwijk, Lisse, Hillegom, Teylingen). Built with Astro 5, Tailwind CSS 4, deployed on Vercel.
+Website for Bollenstreek Digitaal, a digital consultancy helping SMEs (MKB) in the Duin- en Bollenstreek region (Noordwijk, Katwijk, Lisse, Hillegom, Teylingen). Built with Astro 5, Tailwind CSS 4, hosted on GitHub Pages (repo bollenstreekdigitaal/bollenstreekdigitaal, since 2026-12-04; was Vercel).
 
 **Team:** Wijnand + Pele (son)
 **Target:** Local SMEs — painters, florists, carpenters, restaurant owners, etc.
@@ -9,7 +9,7 @@ Website for Bollenstreek Digitaal, a digital consultancy helping SMEs (MKB) in t
 ## Tech Stack
 - **Framework:** Astro 5.7 with MDX
 - **Styling:** Tailwind CSS 4 with `@theme` custom properties
-- **Deployment:** Vercel (serverless for API routes)
+- **Deployment:** GitHub Pages via `.github/workflows/deploy.yml` on every push to main. Fully static: forms post to Formbridge (contact `f_801d8b168705`, AI-scan `f_490436e0ff3e`, notifications to contact@bollenstreekdigitaal.nl + wijnand@baretta.nl), LiveView loads straight from analytics.perceptum.nl, security policy is a meta tag (Pages cannot send headers). The mailing-list sign-up (EmailOctopus) is gone: it put every contact on the list without consent.
 - **Email:** EmailOctopus (mailing list) + SendGrid (form notifications)
 - **Tests:** Playwright (39 tests covering all pages)
 - **Content:** MDX blog posts via Astro content collections
