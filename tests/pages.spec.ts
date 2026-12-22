@@ -13,7 +13,6 @@ const pages = [
   { path: "/tarieven/advies/", title: "Tarieven Advies", h1: "Advies & implementatie" },
   { path: "/tarieven/strategie/", title: "Tarieven Strategie", h1: "Strategie & transformatie" },
   { path: "/over-ons/", title: "Over ons", h1: "Over ons" },
-  { path: "/resultaten/", title: "Resultaten", h1: "Resultaten" },
   { path: "/faq/", title: "Veelgestelde vragen", h1: "Veelgestelde vragen" },
   { path: "/contact/", title: "Contact", h1: "Contact" },
   { path: "/ai-scan/", title: "AI-scan", h1: false },
